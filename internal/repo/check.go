@@ -124,7 +124,7 @@ func Check(text string, st *State) (*Command, error) {
 	c := &Command{Text: strings.TrimSpace(text), Args: args[1:], Sub: args[1], opts: map[string]bool{}}
 	spec, ok := allowed[c.Sub]
 	if !ok {
-		return nil, fmt.Errorf("Gitask doesn't run \"git %s\"", c.Sub)
+		return nil, fmt.Errorf("Gittask doesn't run \"git %s\"", c.Sub)
 	}
 	long := map[string]byte{}
 	for _, f := range strings.Fields(spec.long) {
@@ -151,7 +151,7 @@ func Check(text string, st *State) (*Command, error) {
 			name, _, hasValue := strings.Cut(a, "=")
 			kind, ok := long[name]
 			if !ok || (hasValue && kind == 0) {
-				return nil, fmt.Errorf("the option %s isn't on Gitask's list", a)
+				return nil, fmt.Errorf("the option %s isn't on Gittask's list", a)
 			}
 			c.opts[name] = true
 			if kind == ':' && !hasValue {
@@ -164,7 +164,7 @@ func Check(text string, st *State) (*Command, error) {
 			for j := 1; j < len(a); j++ {
 				k := strings.IndexByte(spec.short, a[j])
 				if k < 0 || a[j] == ':' {
-					return nil, fmt.Errorf("the option %s isn't on Gitask's list", a)
+					return nil, fmt.Errorf("the option %s isn't on Gittask's list", a)
 				}
 				c.opts["-"+a[j:j+1]] = true
 				if k+1 < len(spec.short) && spec.short[k+1] == ':' {
@@ -214,15 +214,15 @@ func (c *Command) extra(st *State) error {
 		}
 	case "remote":
 		if len(c.pos) > 0 {
-			return errors.New("Gitask only lists remotes, it doesn't change them")
+			return errors.New("Gittask only lists remotes, it doesn't change them")
 		}
 	case "reflog":
 		if len(c.pos) > 0 && c.pos[0] != "show" {
-			return errors.New("Gitask only shows the reflog")
+			return errors.New("Gittask only shows the reflog")
 		}
 	case "stash":
 		if len(c.pos) > 0 && !in([]string{"list", "show", "push", "pop", "apply", "drop", "clear"}, c.pos[0]) {
-			return fmt.Errorf("Gitask doesn't run \"git stash %s\"", c.pos[0])
+			return fmt.Errorf("Gittask doesn't run \"git stash %s\"", c.pos[0])
 		}
 	}
 	return nil

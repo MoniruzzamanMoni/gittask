@@ -361,3 +361,13 @@ func (r *Repo) Run(ctx context.Context, c *Command) (string, error) {
 	}
 	return strings.ToValidUTF8(s, "?"), err
 }
+
+// RunHere runs one checked command in the person's own terminal, with their
+// pager and colours, and lets git ask for a password.
+func (r *Repo) RunHere(c *Command) error {
+	x := exec.Command("git", c.Args...)
+	x.Dir = r.Dir
+	x.Env = append(os.Environ(), "GIT_EDITOR=true", "GIT_SEQUENCE_EDITOR=true")
+	x.Stdin, x.Stdout, x.Stderr = os.Stdin, os.Stdout, os.Stderr
+	return x.Run()
+}

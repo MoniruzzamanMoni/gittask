@@ -1,5 +1,7 @@
-// Gitask turns plain English into git commands with a model on your own
-// computer, and runs them only after you approve.
+// Gittask turns plain English into git commands with a model on your own
+// computer, and runs them only after you approve:
+//
+//	gittask "undo my last commit but keep the changes"
 package main
 
 import (
@@ -31,16 +33,38 @@ var webFiles embed.FS
 var benchFiles embed.FS
 
 func main() {
-	var err error
-	if len(os.Args) > 1 && os.Args[1] == "eval" {
-		err = runEval(os.Args[2:])
-	} else {
-		err = serve(os.Args[1:])
+	err := dispatch(os.Args[1:])
+	if err == nil || errors.Is(err, flag.ErrHelp) {
+		return
 	}
-	if err != nil && !errors.Is(err, flag.ErrHelp) {
-		fmt.Fprintln(os.Stderr, "gitask:", err)
-		os.Exit(1)
+	if !errors.Is(err, errQuiet) {
+		fmt.Fprintln(os.Stderr, "gittask:", err)
 	}
+	os.Exit(1)
+}
+
+// dispatch picks what to do. A word like "web" is only a subcommand on its own
+// or before options, so "gittask model the data on main" is still a request.
+func dispatch(args []string) error {
+	if len(args) == 0 {
+		fmt.Print(usage)
+		return nil
+	}
+	alone := len(args) == 1 || strings.HasPrefix(args[1], "-")
+	switch {
+	case args[0] == "help" && len(args) == 1, args[0] == "-h", args[0] == "--help", args[0] == "-help":
+		fmt.Print(usage)
+		return nil
+	case args[0] == "eval" && alone:
+		return runEval(args[1:])
+	case args[0] == "web" && alone:
+		return serve(args[1:])
+	case args[0] == "demo" && len(args) == 1:
+		return makeDemo()
+	case args[0] == "model" && len(args) <= 2:
+		return chooseModel(args[1:])
+	}
+	return request(args)
 }
 
 func ollamaURL() string {
@@ -57,16 +81,11 @@ func ollamaURL() string {
 }
 
 func serve(args []string) error {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return err
-	}
-	f := flag.NewFlagSet("gitask", flag.ContinueOnError)
+	f := flag.NewFlagSet("gittask web", flag.ContinueOnError)
 	demo := f.Bool("demo", false, "use a fresh practice repository")
 	dir := f.String("repo", ".", "the repository to work in")
 	model := f.String("model", "", "Ollama model to use")
 	port := f.Int("port", 8091, "port on this computer")
-	data := f.String("data", filepath.Join(home, ".gitask"), "where the chosen model and the practice repository are kept")
 	base := f.String("ollama", ollamaURL(), "Ollama address")
 	if err := f.Parse(args); err != nil {
 		return err
@@ -74,16 +93,16 @@ func serve(args []string) error {
 	if f.NArg() > 0 {
 		return fmt.Errorf("unexpected %q. Start the app, then type your request on the page", f.Arg(0))
 	}
-	if err := os.MkdirAll(*data, 0o700); err != nil {
+	data, err := dataDir()
+	if err != nil {
 		return err
 	}
-	cfg := server.Config{Ollama: ollama.New(*base), Model: *model, Save: filepath.Join(*data, "model")}
+	cfg := server.Config{Ollama: ollama.New(*base), Model: *model, Save: filepath.Join(data, "model")}
 	if cfg.Model == "" {
-		b, _ := os.ReadFile(cfg.Save)
-		cfg.Model = strings.TrimSpace(string(b))
+		cfg.Model = savedModel(data)
 	}
 	if *demo {
-		cfg.NewDemo = func() (*repo.Repo, error) { return repo.Demo(filepath.Join(*data, "demo")) }
+		cfg.NewDemo = func() (*repo.Repo, error) { return repo.Demo(filepath.Join(data, "demo")) }
 		cfg.Repo, err = cfg.NewDemo()
 	} else {
 		cfg.Repo, err = repo.Open(*dir)
@@ -96,7 +115,7 @@ func serve(args []string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("Repository: %s\nGitask is open at http://localhost:%d (Ctrl+C to stop)\n", cfg.Repo.Dir, *port)
+	fmt.Printf("Repository: %s\nGittask is open at http://localhost:%d (Ctrl+C to stop)\n", cfg.Repo.Dir, *port)
 	srv := &http.Server{Handler: server.New(cfg), ReadHeaderTimeout: 10 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
@@ -108,7 +127,7 @@ func serve(args []string) error {
 }
 
 func runEval(args []string) error {
-	f := flag.NewFlagSet("gitask eval", flag.ContinueOnError)
+	f := flag.NewFlagSet("gittask eval", flag.ContinueOnError)
 	models := f.String("models", "", "Ollama models to score, separated by commas")
 	verbose := f.Bool("v", false, "list every miss")
 	out := f.String("out", "", "also save the results to this JSON file")
@@ -117,7 +136,7 @@ func runEval(args []string) error {
 		return err
 	}
 	if *models == "" {
-		return errors.New("say which models to score, for example: gitask eval -models qwen2.5-coder:3b,gemma4:e4b")
+		return errors.New("say which models to score, for example: gittask eval -models qwen2.5-coder:3b,gemma4:e4b")
 	}
 	sub, _ := fs.Sub(benchFiles, "bench")
 	cases, err := eval.Load(sub)

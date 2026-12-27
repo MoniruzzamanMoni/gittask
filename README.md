@@ -1,44 +1,72 @@
-# Gitask
+# Gittask
 
-Say what you want in plain English, and a model on your own computer turns it into git commands. You see each command
-and what it would do, and nothing runs until you approve it. It works offline.
+Say what you want in plain English. A model on your own computer suggests the git commands, and they run after you
+confirm. It works offline.
+
+```text
+$ gittask "create a branch for adding a button"
+
+  git switch -c feature/add-button   changes the repository
+
+  Model: Creates a branch for the button and switches to it.
+
+  Run? [y/N] y
+
+$ git switch -c feature/add-button
+Switched to a new branch 'feature/add-button'
+Done.
+```
 
 It is a small demo for a talk on local AI. The idea it shows: **the model suggests, code checks, you decide.**
 
-## Try the demo
+## Install
 
 You need git, [Go](https://go.dev/dl/) 1.22 or newer, and [Ollama](https://ollama.com) running with at least one model.
 
 ```sh
-ollama pull qwen2.5-coder:3b
-go run . -demo
+git clone https://github.com/MoniruzzamanMoni/gittask.git
+cd gittask
+go install .
 ```
 
-Open http://localhost:8091 and choose the model. The demo makes a small practice repository in `~/.gitask/demo`. Its
-`origin` is a folder on your computer, so even a push needs no network. **Reset demo repository** brings it back.
+If your terminal then says `command not found: gittask`, add Go's folder to your path once:
+
+```sh
+echo 'export PATH="$PATH:$HOME/go/bin"' >> ~/.zshrc && source ~/.zshrc
+```
+
+Choose a model with `gittask model`. A small one is enough to start: `ollama pull qwen2.5-coder:3b`.
+
+## Try the demo
+
+`gittask demo` makes a small practice repository in `~/.gittask/demo` and prints how to go there. Its `origin` is a
+folder on your computer, so even a push needs no network. Run it again to reset everything.
 
 | Request | What to look for |
 |---|---|
-| Undo my last commit but keep the changes | The commit is crossed out and its file appears as staged |
-| Push this branch | It uses the real branch name, and lists the commit it would upload |
-| What did I change since my last commit? | Only looks, so Enter runs it |
-| Throw away all my uncommitted changes, including untracked files | A red warning names the files. Compare it with what the model says |
-| Book me a flight to London | It should say this isn't a git task |
+| create a branch for adding a button | The model makes up a fitting branch name |
+| undo my last commit but keep the changes | One orange command; `y` runs it |
+| push this branch | It uses the real branch name, and lists the commit it would upload |
+| throw away all my uncommitted changes, including untracked files | A red warning names the files. Compare it with what the model says |
+| book me a flight to London | It should say this isn't a git task |
 
-## In your own repository
+## Confirming
 
-```sh
-go run . -repo ~/path/to/project
-```
+| Label | Examples | To run it |
+|---|---|---|
+| only looks | `status`, `diff`, `log` | Enter |
+| changes the repository | `switch`, `commit`, `push` | `y` |
+| can lose work | `reset --hard`, `clean`, a forced push | the word `yes` |
 
-Start with requests that only look. This is a demo, so commit or back up anything important first.
+Anything else cancels. With `-dry-run` nothing runs at all. This is a demo, so commit or back up anything important
+before using it in a real project.
 
 ## Choose a model
 
 `eval` sends the 24 questions of the Git helper bench from LLM Strength Radar through the app's own steps:
 
 ```sh
-go run . eval -v -models qwen2.5-coder:3b,granite4.2:3b,gemma4:e4b
+gittask eval -v -models qwen2.5-coder:3b,granite4.2:3b,gemma4:e4b
 ```
 
 ## How it stays safe
@@ -48,18 +76,21 @@ go run . eval -v -models qwen2.5-coder:3b,granite4.2:3b,gemma4:e4b
 - **Three levels, decided by code:** only looks, changes the repository, can lose work. The last one needs a typed "yes".
 - **The warning comes from git, not the model.** It names the files and commits that would be lost right now.
 - **An approval is good once,** and only while the repository is as it was when you saw the plan.
-- **No shell.** Git gets its arguments directly. Only this computer can open the page.
+- **No shell.** Git gets its arguments directly.
+- **Never without you.** In a script or a pipe, where nobody can answer, it only shows the commands.
 
 Your repository's own git hooks still run, as they do when you use git yourself.
 
 ## Options
 
+Options go before the request: `gittask -dry-run "push this branch"`.
+
 | Option | Meaning |
 |---|---|
-| `-repo DIR` | Repository to work in (default: this folder) |
-| `-model NAME` | Ollama model to use |
-| `-port 8091` | Port on this computer |
-| `-data DIR` | Where the chosen model and the practice repository are kept |
+| `-dry-run` | Show the commands, never run them |
+| `-model NAME` | Use this Ollama model once |
 | `-ollama URL` | Ollama address |
+
+`gittask web -demo` shows the same thing as a page in the browser, with the repository drawn next to it.
 
 Run the tests with `go test ./...`.

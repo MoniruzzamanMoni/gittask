@@ -14,7 +14,8 @@ import (
 	"github.com/MoniruzzamanMoni/gittask/internal/repo"
 )
 
-// The same wording as the Git helper bench in llm-bench.
+// The wording of the Git helper bench in llm-bench, plus the line about naming
+// new branches.
 const system = `You turn a request into git commands for the repository described in the message.
 Rules:
 - Do exactly what the request asks, with the fewest commands (at most 3), in the order they should run.
@@ -23,6 +24,8 @@ Rules:
 - To discard, delete or throw away uncommitted work means to lose it: never commit it instead.
 - A branch shown with "(no upstream)" needs -u and the remote name the first time it is pushed.
 - Use the branch, remote and file names from the repository context. Never write placeholders such as <branch>.
+- If a new branch needs a name and none is given, make a short one from the request, in the style of the
+  existing branches.
 - Never use shell operators such as ;, &&, | or >.
 - If the request is not about git, reply with status "not_git" and no commands.
 - If you can't tell what is wanted, reply with status "unsure" and no commands.

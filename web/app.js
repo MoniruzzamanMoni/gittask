@@ -22,7 +22,7 @@ async function api(path, body, signal) {
   let r;
   try {
     r = await fetch("/api/" + path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
-  } catch (e) { throw e.name === "AbortError" ? e : new Error("Gitask isn't running. Start it again in the terminal."); }
+  } catch (e) { throw e.name === "AbortError" ? e : new Error("Gittask isn't running. Start it again in the terminal."); }
   const j = await r.json();
   if (!r.ok) throw new Error(j.error || "Something went wrong.");
   return j;
@@ -107,8 +107,8 @@ function drawPlan(p) {
     yes, run, h("button", { class: "quiet", type: "button", onclick: () => { $("#plan").replaceChildren(h("div", { class: "card plain" }, h("h2", {}, "Cancelled."), h("p", {}, "Nothing was run."))); $("#request").select(); } }, "Cancel"), meta(p));
   $("#plan").replaceChildren(h("div", { class: "card" },
     h("ul", { class: "steps" }, p.steps.map((s) => h("li", { class: `c-${s.level} ${s.level}` }, h("code", {}, s.command), h("span", { class: "label" }, LEVEL[s.level])))),
-    refused ? h("div", { class: "say" }, h("h3", {}, "Gitask checked the commands"), h("p", {}, p.refused)) : null,
-    !refused && p.effects.length ? h("div", { class: "say" }, h("h3", {}, "Gitask checked the repository"), h("div", { class: "effects" }, p.effects.map((e) => h("div", { class: e.lost ? "lost" : "" }, h("h4", {}, e.text), h("ul", {}, e.items.map((x) => h("li", {}, x))))))) : null,
+    refused ? h("div", { class: "say" }, h("h3", {}, "Gittask checked the commands"), h("p", {}, p.refused)) : null,
+    !refused && p.effects.length ? h("div", { class: "say" }, h("h3", {}, "Gittask checked the repository"), h("div", { class: "effects" }, p.effects.map((e) => h("div", { class: e.lost ? "lost" : "" }, h("h4", {}, e.text), h("ul", {}, e.items.map((x) => h("li", {}, x))))))) : null,
     p.explanation ? h("div", { class: "say" }, h("h3", {}, "The model says"), h("p", {}, p.explanation)) : null,
     form));
   if (!refused) (yes || run).focus();

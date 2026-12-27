@@ -10,19 +10,26 @@ import (
 // Demo makes a small practice repository in dir, replacing an earlier one.
 // Its "origin" is a folder next to it, so a push needs no network.
 func Demo(dir string) (*Repo, error) {
-	mark := filepath.Join(dir, ".gitask-demo")
+	mark := filepath.Join(dir, ".gittask-demo")
 	if _, err := os.Stat(dir); err == nil {
 		if _, err := os.Stat(mark); err != nil {
-			return nil, fmt.Errorf("%s exists and isn't a Gitask demo, so it was left alone", dir)
+			return nil, fmt.Errorf("%s exists and isn't a Gittask demo, so it was left alone", dir)
 		}
 	}
 	work, origin := filepath.Join(dir, "shop-api"), filepath.Join(dir, "origin.git")
 	for _, d := range []string{work, origin} {
-		if err := os.RemoveAll(d); err != nil {
-			return nil, err
-		}
 		if err := os.MkdirAll(d, 0o755); err != nil {
 			return nil, err
+		}
+		// Empty the folder but keep it, so a terminal that is in it still works.
+		old, err := os.ReadDir(d)
+		if err != nil {
+			return nil, err
+		}
+		for _, e := range old {
+			if err := os.RemoveAll(filepath.Join(d, e.Name())); err != nil {
+				return nil, err
+			}
 		}
 	}
 	if err := os.WriteFile(mark, nil, 0o644); err != nil {
@@ -54,7 +61,7 @@ func Demo(dir string) (*Repo, error) {
 	const app = "from login import login\n\nprint(login(\"demo\"))\n"
 	write("app.py", app)
 	write("login.py", "TIMEOUT_SECONDS = 5\n\ndef login(name):\n    return name\n")
-	write("README.md", "# Shop API\n\nA practice repository for Gitask.\n")
+	write("README.md", "# Shop API\n\nA practice repository for Gittask.\n")
 	run("add", ".")
 	run("commit", "-q", "-m", "Initial commit")
 	run("checkout", "-q", "-b", "fix/login-timeout")
