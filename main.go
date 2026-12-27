@@ -18,10 +18,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MoniruzzamanMoni/gitask/internal/eval"
-	"github.com/MoniruzzamanMoni/gitask/internal/ollama"
-	"github.com/MoniruzzamanMoni/gitask/internal/repo"
-	"github.com/MoniruzzamanMoni/gitask/internal/server"
+	"github.com/MoniruzzamanMoni/gittask/internal/eval"
+	"github.com/MoniruzzamanMoni/gittask/internal/ollama"
+	"github.com/MoniruzzamanMoni/gittask/internal/repo"
+	"github.com/MoniruzzamanMoni/gittask/internal/server"
 )
 
 //go:embed web

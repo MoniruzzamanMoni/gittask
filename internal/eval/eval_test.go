@@ -4,8 +4,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/MoniruzzamanMoni/gitask/internal/plan"
-	"github.com/MoniruzzamanMoni/gitask/internal/repo"
+	"github.com/MoniruzzamanMoni/gittask/internal/plan"
+	"github.com/MoniruzzamanMoni/gittask/internal/repo"
 )
 
 func TestBench(t *testing.T) {

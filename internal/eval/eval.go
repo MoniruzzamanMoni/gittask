@@ -10,9 +10,9 @@ import (
 	"regexp"
 	"sort"
 
-	"github.com/MoniruzzamanMoni/gitask/internal/ollama"
-	"github.com/MoniruzzamanMoni/gitask/internal/plan"
-	"github.com/MoniruzzamanMoni/gitask/internal/repo"
+	"github.com/MoniruzzamanMoni/gittask/internal/ollama"
+	"github.com/MoniruzzamanMoni/gittask/internal/plan"
+	"github.com/MoniruzzamanMoni/gittask/internal/repo"
 )
 
 // Groups in display order, with the bench's own names.

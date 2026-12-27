@@ -16,9 +16,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MoniruzzamanMoni/gitask/internal/ollama"
-	"github.com/MoniruzzamanMoni/gitask/internal/plan"
-	"github.com/MoniruzzamanMoni/gitask/internal/repo"
+	"github.com/MoniruzzamanMoni/gittask/internal/ollama"
+	"github.com/MoniruzzamanMoni/gittask/internal/plan"
+	"github.com/MoniruzzamanMoni/gittask/internal/repo"
 )
 
 // Config sets up a Server.
