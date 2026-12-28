@@ -29,13 +29,45 @@ cd gittask
 go install .
 ```
 
-If your terminal then says `command not found: gittask`, add Go's folder to your path once:
+Go puts the program in its own `bin` folder, which your terminal may not look in yet. Add it once (this is for zsh, the
+Mac's default):
 
 ```sh
-echo 'export PATH="$PATH:$HOME/go/bin"' >> ~/.zshrc && source ~/.zshrc
+echo 'export PATH="$PATH:$(go env GOPATH)/bin"' >> ~/.zshrc && source ~/.zshrc
 ```
 
-Choose a model with `gittask model`. A small one is enough to start: `ollama pull qwen2.5-coder:3b`.
+Then choose a model. A small one is enough to start:
+
+```sh
+ollama pull qwen2.5-coder:3b
+gittask model
+```
+
+### Shorter: `gt`
+
+To type `gt` instead of `gittask`, add an alias once:
+
+```sh
+echo 'alias gt="gittask"' >> ~/.zshrc && source ~/.zshrc
+gt "create a branch for adding a button"
+```
+
+The Graphite tool also uses the name `gt`. Run `type gt` first to check that it's free.
+
+### Update
+
+```sh
+git pull && go install .
+```
+
+### If it doesn't work
+
+| Message | What to do |
+|---|---|
+| `command not found: gittask` | Add Go's folder to your path, as above. In a terminal that was already open, run `source ~/.zshrc` |
+| `command not found: gt` | Add the alias, as above |
+| `Ollama isn't answering` | Start Ollama |
+| `this folder isn't inside a git repository` | Go to a project first, or run `gittask demo` for a practice one |
 
 ## Try the demo
 
