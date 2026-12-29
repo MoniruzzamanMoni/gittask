@@ -1,5 +1,7 @@
 # Gittask
 
+> **Gittask has moved.** It is now the git plugin of [Private AI CLI](https://github.com/MoniruzzamanMoni/private-ai-cli), where new work happens. This repo stays as it is.
+
 Say what you want in plain English. A model on your own computer suggests the git commands, and they run after you
 confirm. It works offline.
 
